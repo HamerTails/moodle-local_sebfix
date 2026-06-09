@@ -1,0 +1,62 @@
+# Test du verificator macOS sur un VRAI Mac, gratuit et légal (runner GitHub Actions).
+# Placer ce fichier dans  .github/workflows/  d'un repo contenant agent/mac/,
+# puis : onglet Actions → "verificator-mac-test" → Run workflow.
+name: verificator-mac-test
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-check:
+    runs-on: macos-latest   # vrai matériel Apple hébergé par GitHub
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer SEB (cask)
+        run: brew install --cask safe-exam-browser || echo "cask indisponible — on continue sans SEB"
+
+      - name: Compiler le .app + enregistrer sebverify://
+        working-directory: agent/mac
+        run: |
+          set -e
+          osacompile -o SebVerificator.app SebVerificator.applescript
+          mkdir -p SebVerificator.app/Contents/Resources
+          cp verificator-mac.sh SebVerificator.app/Contents/Resources/
+          chmod +x SebVerificator.app/Contents/Resources/verificator-mac.sh
+          P=SebVerificator.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$P"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.sebfix.verify" "$P"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$P"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string sebverify" "$P"
+          echo "Build OK :" && ls -R SebVerificator.app | head -40
+
+      - name: Lire la VRAIE signature codesign de SEB (autorité ETH)
+        run: |
+          APP="/Applications/Safe Exam Browser.app"
+          if [ -d "$APP" ]; then
+            echo "--- codesign --verify ---"
+            codesign --verify --deep --strict "$APP" && echo "SEB: signature VALIDE" || echo "SEB: signature INVALIDE"
+            echo "--- autorité / team (à reporter dans expected_signer) ---"
+            codesign -dvvv "$APP" 2>&1 | grep -E "Authority=|TeamIdentifier=" || true
+          else
+            echo "SEB non installé sur le runner (cask indispo) — étape signature sautée"
+          fi
+
+      - name: Shellcheck du verificator
+        run: |
+          brew install shellcheck
+          shellcheck agent/mac/verificator-mac.sh || true
+
+      - name: Empaqueter le .app (prêt à distribuer)
+        working-directory: agent/mac
+        run: ditto -c -k --keepParent SebVerificator.app SebVerificator-app.zip
+
+      - name: Publier le .app en artefact téléchargeable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SebVerificator-app   # double-clic côté étudiant après dézip
+          path: agent/mac/SebVerificator-app.zip
+
+# Pour un vrai déploiement "double-clic et c'est tout" : ajouter une étape
+# de SIGNATURE + NOTARISATION avec le certif Apple Developer de l'école
+# (codesign --sign "Developer ID Application: …" SebVerificator.app puis
+#  xcrun notarytool submit … --wait), sinon Gatekeeper bloque l'app téléchargée.

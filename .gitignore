@@ -1,0 +1,24 @@
+# Binaires compilés — la source (verificator.cs) et la CI suffisent à les rebuild
+*.exe
+*.dll
+*.app/
+*.dmg
+
+# Artefacts de build
+build/
+*.zip
+
+# Config SEB de PRODUCTION (contient hashedAdminPassword / examKey / startURL réels)
+# Les templates de dev (templates/*.seb) sont versionnés ; jamais un config.seb réel.
+config.seb
+/config.seb
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# CI workflow : template dans agent/mac/, à activer manuellement (besoin scope workflow)
+.github/workflows/

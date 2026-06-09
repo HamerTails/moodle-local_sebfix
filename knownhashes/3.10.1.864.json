@@ -1,0 +1,9 @@
+{
+  "_comment": "Base connue-bonne SEB 3.10.1.864 (baseline annexe A du rapport pentest). seb-win-verificator doit produire ces SHA-256 sur une install propre. Tout ecart = verdict tampered.",
+  "SafeExamBrowser.Client.exe": "fb06481be3a908a55eef49a239e463a0cdf5e5412f2d32cf390eb0c02ff2ced0",
+  "SafeExamBrowser.exe": "3453319567ba6c8bb5cc55b4a2016b72c2919e40d060c30461d54f0d11174ba1",
+  "SafeExamBrowser.Monitoring.dll": "4d013074b3b56660dacc83fd45b8375a783751fd7fba34cd0a7d00e86a11c6ea",
+  "SafeExamBrowser.Configuration.dll": "edab4c8a6d33531e95a792633aae224b0917f7aad8e72b307fe0d312ec51d32f",
+  "SafeExamBrowser.UserInterface.Desktop.dll": "0d1b8677ed28ff7a716904544f55431c7d53d909bfde0d98ed357d9097b0b919",
+  "SafeExamBrowser.WindowsApi.dll": "5c48a8b140fe9c183c908446b1fe9186037d47f3f40a0f36bce1d6914a311859"
+}

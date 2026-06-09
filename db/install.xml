@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/sebfix/db" VERSION="2026060100"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+       COMMENT="Tables du plugin local_sebfix durci : tokens de lancement, attestations binaires, heartbeats de session.">
+  <TABLES>
+
+    <!-- Un enregistrement par lancement d'examen. Le token vit ici, pas seulement
+         dans l'URL : on peut le révoquer, le binder, le marquer consommé. -->
+    <TABLE NAME="local_sebfix_token" COMMENT="Tokens de lancement SEB, à usage unique et courte durée">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="tokenhash" TYPE="char" LENGTH="64" NOTNULL="true" COMMENT="SHA-256 du token brut ; on ne stocke jamais le token en clair"/>
+        <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="issuedat" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="expiresat" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="bind_ip" TYPE="char" LENGTH="64" NOTNULL="false" COMMENT="IP capturée au lancement"/>
+        <FIELD NAME="bind_ja3" TYPE="char" LENGTH="64" NOTNULL="false" COMMENT="JA3 TLS fourni par le reverse proxy"/>
+        <FIELD NAME="bind_ua" TYPE="char" LENGTH="255" NOTNULL="false" COMMENT="User-Agent SEB exact"/>
+        <FIELD NAME="bind_fp" TYPE="char" LENGTH="64" NOTNULL="false" COMMENT="hash fingerprint navigateur (canvas/webgl/tz/res)"/>
+        <FIELD NAME="attestid" TYPE="int" LENGTH="10" NOTNULL="false" COMMENT="attestation verificator liée"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="16" NOTNULL="true" DEFAULT="issued" COMMENT="issued|consumed|expired|revoked"/>
+        <FIELD NAME="consumedat" TYPE="int" LENGTH="10" NOTNULL="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="tokenhash" UNIQUE="true" FIELDS="tokenhash"/>
+        <INDEX NAME="cmid_userid" UNIQUE="false" FIELDS="cmid, userid"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Attestation seb-win-verificator : preuve que les binaires SEB du poste
+         matchent une base connue-bonne. C'est R-1, le plus gros levier. -->
+    <TABLE NAME="local_sebfix_attest" COMMENT="Résultats d'attestation binaire (verificator)">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="machineid" TYPE="char" LENGTH="64" NOTNULL="true" COMMENT="identifiant machine (GPO/agent)"/>
+        <FIELD NAME="sebversion" TYPE="char" LENGTH="32" NOTNULL="true"/>
+        <FIELD NAME="verdict" TYPE="char" LENGTH="16" NOTNULL="true" COMMENT="clean|tampered|unknown"/>
+        <FIELD NAME="digest" TYPE="char" LENGTH="64" NOTNULL="true" COMMENT="hash de l'ensemble des hashs DLL reçus"/>
+        <FIELD NAME="detail" TYPE="text" NOTNULL="false" COMMENT="JSON : fichiers/hashs et mismatch éventuels"/>
+        <FIELD NAME="ip" TYPE="char" LENGTH="64" NOTNULL="false"/>
+        <FIELD NAME="createdat" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid_created" UNIQUE="false" FIELDS="userid, createdat"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Heartbeat live pendant l'examen (R-3). Gap > seuil => anomalie. -->
+    <TABLE NAME="local_sebfix_heartbeat" COMMENT="Battements live des sessions d'examen SEB">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="tokenid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="lastbeat" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="beats" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="maxgap" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="plus grand intervalle observé (s)"/>
+        <FIELD NAME="anomaly" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="tokenid" TYPE="foreign-unique" FIELDS="tokenid" REFTABLE="local_sebfix_token" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+
+    <!-- Nonce de vérification au lancement (modèle A) : émis par launch.php dans
+         la session authentifiée de l'étudiant, transporté au verificator local via
+         sebverify://, et rejoué par lui sur attest_nonce.php. Autorise UNE
+         attestation pour ce (user,cmid) sans que le verificator se logue. -->
+    <TABLE NAME="local_sebfix_nonce" COMMENT="Nonces de vérification déclenchée au clic">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="noncehash" TYPE="char" LENGTH="64" NOTNULL="true" COMMENT="SHA-256 du nonce ; jamais stocké en clair"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="createdat" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="expiresat" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="16" NOTNULL="true" DEFAULT="pending" COMMENT="pending|clean|tampered|unknown"/>
+        <FIELD NAME="attestid" TYPE="int" LENGTH="10" NOTNULL="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="noncehash" UNIQUE="true" FIELDS="noncehash"/>
+      </INDEXES>
+    </TABLE>
+
+  </TABLES>
+</XMLDB>

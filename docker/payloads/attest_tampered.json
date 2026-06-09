@@ -1,0 +1,13 @@
+{
+  "_comment": "Identique au propre SAUF Client.exe = hash SEBPatch v1.9. Doit donner verdict tampered (mismatch + blocked).",
+  "sebversion": "3.10.1.864",
+  "machineid": "test-machine-patched-01",
+  "hashes": {
+    "SafeExamBrowser.Client.exe": "85bfe3b288af5dd67771a27016feb629c9596cb79fbdb86ef2bce445f8f723fc",
+    "SafeExamBrowser.exe": "3453319567ba6c8bb5cc55b4a2016b72c2919e40d060c30461d54f0d11174ba1",
+    "SafeExamBrowser.Monitoring.dll": "4d013074b3b56660dacc83fd45b8375a783751fd7fba34cd0a7d00e86a11c6ea",
+    "SafeExamBrowser.Configuration.dll": "edab4c8a6d33531e95a792633aae224b0917f7aad8e72b307fe0d312ec51d32f",
+    "SafeExamBrowser.UserInterface.Desktop.dll": "0d1b8677ed28ff7a716904544f55431c7d53d909bfde0d98ed357d9097b0b919",
+    "SafeExamBrowser.WindowsApi.dll": "5c48a8b140fe9c183c908446b1fe9186037d47f3f40a0f36bce1d6914a311859"
+  }
+}

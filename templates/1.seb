@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template d'examen pour le quiz cmid=1 du banc de test.
+     config_builder remplace {{SESSION_BEK}} par le BEK de session.
+     startURL pointe sur le quiz du Moodle dockerisé (accessible depuis Windows
+     via localhost:8080). allowQuit=true + quit facile pour pouvoir sortir du test. -->
+<plist version="1.0"><dict>
+  <key>originatorVersion</key><string>SEB_Win_3.10.1</string>
+
+  <!-- Cible : le quiz verrouillé -->
+  <key>startURL</key><string>http://localhost:8080/mod/quiz/view.php?id=1</string>
+  <key>sebConfigPurpose</key><integer>0</integer>
+
+  <!-- Verrouillage : plein écran kiosque, pas de barre d'adresse -->
+  <key>browserViewMode</key><integer>0</integer>
+  <key>mainBrowserWindowWidth</key><string>100%</string>
+  <key>mainBrowserWindowHeight</key><string>100%</string>
+  <key>browserWindowAllowAddressBar</key><false/>
+  <key>allowSwitchToApplications</key><false/>
+  <key>allowFlashFullscreen</key><false/>
+  <key>showTaskBar</key><true/>
+  <key>showReloadButton</key><true/>
+  <key>showTime</key><true/>
+
+  <!-- Sortie : autorisée pour le test (sinon on reste coincé dans le kiosque) -->
+  <key>allowQuit</key><true/>
+  <key>quitURL</key><string>http://localhost:8080/login/logout.php</string>
+
+  <!-- Intégrité : BEK de session injecté par le serveur -->
+  <key>browserExamKey</key><string>{{SESSION_BEK}}</string>
+
+  <!-- Détections (laissées actives : c'est le comportement réel d'un examen) -->
+  <key>enableLogging</key><true/>
+  <key>allowVirtualMachine</key><false/>
+  <key>allowScreenSharing</key><false/>
+</dict></plist>
